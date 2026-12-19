@@ -218,7 +218,7 @@ def load_contacts(config):
 def load_gifts(config, letter=None):
     """Load and classify gifts, with warnings for skipped rows and a wrong total.
 
-    With a letter, gifts skipped for a missing donor warn only in its period.
+    With a letter, only gifts in its period warn about a missing donor.
     """
 
     source = config.gifts
@@ -302,7 +302,7 @@ def load_gifts(config, letter=None):
             f"totaling {sum(amounts, ZERO):,.2f}, skipped"
         )
 
-    # verify gifts against the file total, including skipped gifts of any date
+    # compare with the file total, counting skipped gifts from every year
     if total is not None:
         parsed = sum((gift.amount for gift in gifts), sum(skipped, ZERO))
         if parsed != total:
