@@ -183,15 +183,26 @@ class Statement:
 
     @property
     def third_party_rows(self):
-        """Third-party gifts combined by date and fund."""
+        """Third-party gifts combined by date and fund, with their programs."""
 
         rows = {}
         for gift in self.third_party:
             row = rows.setdefault(
                 (gift.date, gift.fund),
-                {"date": gift.date, "fund": gift.fund, "amount": ZERO},
+                {
+                    "date": gift.date,
+                    "fund": gift.fund,
+                    "programs": set(),
+                    "amount": ZERO,
+                },
             )
+            if gift.program:
+                row["programs"].add(gift.program)
             row["amount"] += gift.amount
+
+        # sort program names for display
+        for row in rows.values():
+            row["programs"] = sorted(row["programs"])
         return list(rows.values())
 
 
