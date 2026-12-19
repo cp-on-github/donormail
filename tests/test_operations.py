@@ -62,6 +62,24 @@ def test_check(workdir):
     assert not (workdir / "quickbooks/output").exists()
 
 
+def test_check_unused_rules_in_period(workdir):
+    """A rule matched only by a gift outside the letter period is unused."""
+
+    with (workdir / "quickbooks/gifts.csv").open("a") as f:
+        f.write(",03/01/2024,Jane Doe,EVENTS,50.00,Gala:Dinner,1,,SR-9,Receipt\n")
+    config = workdir / "quickbooks/config.toml"
+    config.write_text(
+        config.read_text().replace(
+            "[letters.annual]",
+            '[[rules]]\nproduct = "Gala:*"\nvalue = 1\n\n[letters.annual]',
+        )
+    )
+
+    result = run("check", "--letter", "annual")
+    assert result.exit_code == 0, result.output
+    assert "rules[4] Gala:*" in result.output
+
+
 def test_make_skips_sent_and_clears_stale(workdir):
     """Make skips emails already sent and removes files from earlier runs."""
 

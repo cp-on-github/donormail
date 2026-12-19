@@ -215,14 +215,18 @@ def load_contacts(config):
     return contacts, warnings
 
 
-def load_gifts(config):
-    """Load and classify gifts, with warnings for skipped rows and a wrong total."""
+def load_gifts(config, letter=None):
+    """Load and classify gifts, with warnings for skipped rows and a wrong total.
+
+    With a letter, gifts skipped for a missing donor warn only in its period.
+    """
 
     source = config.gifts
     gifts, warnings = [], []
     total = None
     unnamed = []
     no_donor = {}
+    skipped = []
 
     for record in read_table(source["file"], source["columns"]):
         line = record["line"]
@@ -244,8 +248,11 @@ def load_gifts(config):
             continue
 
         # gifts without a donor, e.g. event cash, cannot be acknowledged
+        in_period = letter is None or letter.covers(date)
         if not name:
-            unnamed.append(amount)
+            skipped.append(amount)
+            if in_period:
+                unnamed.append(amount)
             continue
         name = config.aliases.get(name, name)
 
@@ -255,7 +262,9 @@ def load_gifts(config):
         if split:
             fund, donor = split
             if donor is None:
-                no_donor.setdefault(fund, []).append(amount)
+                skipped.append(amount)
+                if in_period:
+                    no_donor.setdefault(fund, []).append(amount)
                 continue
             name = config.aliases.get(donor, donor)
 
@@ -293,9 +302,8 @@ def load_gifts(config):
             f"totaling {sum(amounts, ZERO):,.2f}, skipped"
         )
 
-    # verify gifts against the file total, including skipped gifts
+    # verify gifts against the file total, including skipped gifts of any date
     if total is not None:
-        skipped = unnamed + [a for amounts in no_donor.values() for a in amounts]
         parsed = sum((gift.amount for gift in gifts), sum(skipped, ZERO))
         if parsed != total:
             warnings.append(
