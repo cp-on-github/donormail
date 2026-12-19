@@ -17,13 +17,13 @@ Options:
 
 | Section | What it means |
 |---|---|
-| Warnings | Problems reading the files, such as rows that couldn't be read, gifts without a donor, or a total that doesn't match the file |
+| Warnings | Problems reading the files, such as rows that couldn't be read, gifts in the letter period without a donor, or a total that doesn't match the file |
 | Template problems | Mistakes in your templates, with the template and line |
 | Donors without a contact | Donors with gifts but no contact, with a similar contact name when there is one |
 | Acknowledgements required but undeliverable | Donors with no email or mailing address who made a single payment of $250 or more, or paid over $75 for goods or services |
 | Names to clean up | Greetings in all capitals or all lowercase, or that include "anonymous" |
 | Invalid email addresses | Contacts whose email doesn't look like an address |
-| Rules matching no gifts | Rules that may have a misspelled product name |
+| Rules matching no gifts | Rules with no gifts in the letter period, which may mean a misspelled product name |
 
 ## Output
 

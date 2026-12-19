@@ -69,7 +69,12 @@ def test_statement_contributed():
 def test_statement_third_party_rows():
     """Third-party rows combine same-day gifts through the same fund."""
 
-    gifts = [gift(4, 1, "60"), gift(4, 1, "40"), gift(4, 1, "25"), gift(5, 1, "10")]
+    gifts = [
+        gift(4, 1, "60", "Housing"),
+        gift(4, 1, "40", "Food"),
+        gift(4, 1, "25", "Food"),
+        gift(5, 1, "10"),
+    ]
     work, family = "Workplace Giving", "Family Donor Fund"
     for item, fund in zip(gifts, [work, work, family, work]):
         item.kind, item.fund = "third-party", fund
@@ -78,6 +83,11 @@ def test_statement_third_party_rows():
         ("Workplace Giving", Decimal(100)),
         ("Family Donor Fund", Decimal(25)),
         ("Workplace Giving", Decimal(10)),
+    ]
+    assert [r["programs"] for r in statement.third_party_rows] == [
+        ["Food", "Housing"],
+        ["Food"],
+        [],
     ]
 
 

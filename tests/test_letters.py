@@ -135,6 +135,33 @@ def test_letter_without_programs(workdir):
     assert "3/28/2025 3 Bridal dresses $110.00 $1,380.00 $0.00" in details
 
 
+def test_letter_third_party_programs(workdir):
+    """The third-party table shows programs only when a gift has one."""
+
+    basic = workdir / "basic"
+    config = basic / "config.toml"
+    config.write_text(
+        config.read_text() + '\n[third_party]\nmarkers = ["NO RECEIPT"]\n'
+    )
+    letter = basic / "output/annual/mail/2025_Anytown_Charity_John_Doe.pdf"
+    header = "Date,Donor,Amount,Project,Item,Value,Description\n"
+    blank = "3/1/2025,NO RECEIPT Giving Fund:John Doe,20,,,,\n"
+    food = "3/2/2025,NO RECEIPT Giving Fund:John Doe,30,Food,,,\n"
+
+    (basic / "gifts.csv").write_text(header + blank + food)
+    result = CliRunner().invoke(donormail, ["make", "basic/config.toml"])
+    assert result.exit_code == 0, result.output
+    (page,) = pdf_text(letter.read_bytes())
+    assert "Date Program Through Amount 3/1/2025 Giving Fund $20.00" in page
+    assert "3/2/2025 Food Giving Fund $30.00 Total $50.00" in page
+
+    (basic / "gifts.csv").write_text(header + blank)
+    result = CliRunner().invoke(donormail, ["make", "basic/config.toml"])
+    assert result.exit_code == 0, result.output
+    (page,) = pdf_text(letter.read_bytes())
+    assert "Date Through Amount 3/1/2025 Giving Fund $20.00 Total $20.00" in page
+
+
 def test_letter_logo_from_another_folder(workdir, monkeypatch):
     """The logo is in the letter when make runs outside the config folder."""
 

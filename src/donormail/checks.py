@@ -11,7 +11,7 @@ ACKNOWLEDGEMENT_THRESHOLD = Decimal(250)
 DISCLOSURE_THRESHOLD = Decimal(75)
 
 
-def run_checks(config, gifts, contacts, statements):
+def run_checks(config, letter, gifts, contacts, statements):
     """Find problems worth fixing before sending.
 
     Returns a list of (title, items) sections, skipping empty ones.
@@ -19,13 +19,14 @@ def run_checks(config, gifts, contacts, statements):
 
     names = own_contacts(contacts)
     letters = [s for s in statements if s.gets_letter]
+    in_period = [gift for gift in gifts if letter.covers(gift.date)]
 
     sections = [
         ("Donors without a contact", _missing_contacts(statements, names)),
         ("Acknowledgements required but undeliverable", _undeliverable(statements)),
         ("Names to clean up", _odd_names(letters)),
         ("Invalid email addresses", _invalid_emails(contacts)),
-        ("Rules matching no gifts", _unused_rules(config.rules, gifts)),
+        ("Rules matching no gifts", _unused_rules(config.rules, in_period)),
     ]
     return [(title, items) for title, items in sections if items]
 

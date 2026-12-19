@@ -29,21 +29,30 @@
 {% endmacro %}
 
 {% macro third_party_table() %}
+{% set has_programs = statement.third_party_rows | map(attribute="programs") | select | list %}
 <table repeat="1">
     <tr>
-        <th width="15%">Date</th>
-        <th width="70%">Through</th>
-        <th width="15%" class="amount">Amount</th>
+        <th width="12%">Date</th>
+        {% if has_programs %}
+        <th width="51%">Program</th>
+        <th width="25%">Through</th>
+        {% else %}
+        <th width="76%">Through</th>
+        {% endif %}
+        <th width="12%" class="amount">Amount</th>
     </tr>
     {% for row in statement.third_party_rows %}
     <tr class="{{ loop.cycle('', 'alt') }}">
         <td>{{ row.date | shortdate }}</td>
+        {% if has_programs %}
+        <td>{{ row.programs | join(", ") or "&nbsp;" | safe }}</td>
+        {% endif %}
         <td>{{ row.fund }}</td>
         <td class="amount">${{ row.amount | money }}</td>
     </tr>
     {% endfor %}
     <tr class="total">
-        <td colspan="2">Total</td>
+        <td colspan="{{ 3 if has_programs else 2 }}">Total</td>
         <td class="amount">${{ statement.third_party_total | money }}</td>
     </tr>
 </table>

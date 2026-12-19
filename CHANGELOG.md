@@ -2,6 +2,11 @@
 
 Changes users would notice, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-19
+
+- Letters show the program for gifts through third parties
+- Warnings and `check` ignore gifts outside the letter period
+
 ## [0.1.0] - 2026-11-26
 
 First release.

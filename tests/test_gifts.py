@@ -51,6 +51,28 @@ def test_load_gifts_warnings(workdir):
     ]
 
 
+def test_skipped_gift_warnings_in_period(workdir):
+    """Gifts without a donor warn only in the letter period, but all are totaled."""
+
+    config_path = workdir / "basic/config.toml"
+    config_path.write_text(
+        config_path.read_text() + '\n[third_party]\nmarkers = ["NO RECEIPT"]\n'
+    )
+    with (workdir / "basic/gifts.csv").open("a") as f:
+        f.write("4/2/2025,22,,Cash,20,Food\n")
+        f.write("4/2/2024,23,,Cash,5,Food\n")
+        f.write("4/3/2025,24,NO RECEIPT Giving Fund,,30,Food\n")
+        f.write("4/3/2024,25,NO RECEIPT Giving Fund,,40,Food\n")
+        f.write(",,,,1070.00,\n")
+
+    config = Config(config_path)
+    _, warnings = load_gifts(config, config.letter())
+    assert warnings == [
+        "gifts: 1 without a donor name totaling 20.00, skipped",
+        "gifts: 1 through Giving Fund without a donor name totaling 30.00, skipped",
+    ]
+
+
 def test_total_row_in_date_column(workdir):
     """A total or footer in the date column is a summary row, not a gift."""
 

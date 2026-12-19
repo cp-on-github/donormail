@@ -39,7 +39,7 @@ To show the logo in an HTML email, use `<img src="cid:logo">`. The `[org]` logo 
 | `gifts` | All gifts in the period |
 | `cash`, `benefits`, `in_kind`, `third_party` | Gifts of each kind |
 | `rows` | Cash gifts combined by date, each with `date`, `programs`, `amount` |
-| `third_party_rows` | Third-party gifts combined by date and fund, each with `date`, `fund`, `amount` |
+| `third_party_rows` | Third-party gifts combined by date and fund, each with `date`, `fund`, `programs`, `amount` |
 | `total` | Total of all gifts |
 | `cash_total`, `benefit_total`, `third_party_total` | Total of each kind |
 | `contributed` | Cash gifts and payments for goods or services |

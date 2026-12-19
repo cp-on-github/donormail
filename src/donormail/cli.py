@@ -42,7 +42,7 @@ def check(config_file, letter_name):
     except ERRORS as e:
         raise click.ClickException(str(e)) from e
 
-    sections = run_checks(config, gifts, contacts, statements)
+    sections = run_checks(config, letter, gifts, contacts, statements)
     problems = check_templates(Renderer(config, letter), statements)
     if problems:
         sections.insert(0, ("Template problems", problems))
@@ -109,7 +109,7 @@ def _load(config_file, letter_name):
     letter = config.letter(letter_name)
 
     contacts, contact_warnings = load_contacts(config)
-    gifts, gift_warnings = load_gifts(config)
+    gifts, gift_warnings = load_gifts(config, letter)
     statements, statement_warnings = build_statements(letter, gifts, contacts)
     warnings = contact_warnings + gift_warnings + statement_warnings
 
